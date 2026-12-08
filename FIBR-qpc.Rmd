@@ -307,8 +307,10 @@ postscript("figures/ellipse.eps",height=12,width=12,paper="special",horizontal=F
 par(mfrow=c(2,2), mar=c(8,8,3,3))
 cfibrfig()
 
-plot(plantDat$NorwichFall2006, plantDat$NorwichSpring2007, bty="n", col = as.factor(plantDat$group), lwd=2, yaxt="n",xlab = "1000 PTU Fall", cex.lab=2, cex.axis=2, ylab = "", ylim = c(4e3, 18e3), xlim=c(4e3, 18e3))
-axis(2, las=2, cex.axis=1.5, lwd=2)
+plot(plantDat$NorwichFall2006, plantDat$NorwichSpring2007, bty="n", col = as.factor(plantDat$group), lwd=2, yaxt="n",xaxt="n",xlab = "1000 PTU Fall", cex.lab=2, cex.axis=2, ylab = "", ylim = c(4e3, 18e3), xlim=c(4e3, 18e3))
+axis(2, las=2, cex.axis=2, lwd=2, at = seq(6000, 18000, by = 2000), lab = seq(6, 18, by=2))
+axis(1, cex.axis=2, lwd=2, at = seq(6000, 18000, by = 2000), lab = seq(6, 18, by=2))
+
 mtext('1000 PTU Spring',side=2, line=5, cex=2)
 ellipse(mu=c(mean(myZ$NF6), mean(myZ$NS7)), myG,col="pink",lwd=2)
 #legend('topleft', c("Asia","Central Europe","Germany","North Sweden","Relict","South Sweden", "Spain","Western Europe"), pch=1, pt.lwd = 2,col = palette()[-1], bty="n")
