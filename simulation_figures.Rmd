@@ -42,6 +42,12 @@ or 1.0.
 # the two tested PCs) and params (the seed -> env2prob/rho/sdW lookup table).
 # load() is called inside this function so each multi-hundred-MB object is
 # dropped once its small summary tibble has been extracted.
+
+# Two-tailed p-values for the conditional test, as returned by calc_cond_qpc().
+# They are computed from the saved statistic (myQ) so that RData files written
+# by older, one-tailed versions of quaint give the same result as new ones.
+cond_p <- function(res) 2 * pnorm(-abs(c(res$myQ)))
+
 process_qpc_symmetric <- function(rdata_file) {
   e <- new.env()
   load(rdata_file, envir = e)
@@ -52,18 +58,16 @@ process_qpc_symmetric <- function(rdata_file) {
     tibble(
       seed = x$seed,
       trait1 = x$trait1$pvals,
-      trait1_cond = c(x$trait1_cond$pvals),
+      trait1_cond = cond_p(x$trait1_cond),
       trait2 = x$trait2$pvals,
-      trait2_cond = c(x$trait2_cond$pvals),
+      trait2_cond = cond_p(x$trait2_cond),
       rxn = x$rxn$pvals,
-      rxn_cond = c(x$rxn_cond$pvals),
+      rxn_cond = cond_p(x$rxn_cond),
       pc = c(1, 2)
     )
   })
 
   left_join(pvals, select(params, env2prob, rho, sdW, seed), by = "seed") |>
-    # the conditional test is two-tailed, so double the one-tailed p-value
-    mutate(across(ends_with("cond"), ~ .x * 2)) |>
     pivot_longer(trait1:rxn_cond, names_to = "test", values_to = "pval") |>
     # per simulation, find whichever of the two tested PCs achieved the single
     # lowest p-value across all tests, and keep only that PC's rows (so every
@@ -417,18 +421,16 @@ pvals_neg <- map_dfr(qpc_list_neg, function(x) {
   tibble(
     seed = x$seed,
     trait1 = x$trait1$pvals,
-    trait1_cond = c(x$trait1_cond$pvals),
+    trait1_cond = cond_p(x$trait1_cond),
     trait2 = x$trait2$pvals,
-    trait2_cond = c(x$trait2_cond$pvals),
+    trait2_cond = cond_p(x$trait2_cond),
     rxn = x$rxn$pvals,
-    rxn_cond = c(x$rxn_cond$pvals),
+    rxn_cond = cond_p(x$rxn_cond),
     pc = c(1, 2)
   )
 })
 
 pvals_params_neg <- left_join(pvals_neg, select(params_neg, env2prob, rho, sdW, seed), by = "seed") |>
-  # the conditional test is two-tailed, so double the one-tailed p-value
-  mutate(across(ends_with("cond"), ~ .x * 2)) |>
   pivot_longer(trait1:rxn_cond, names_to = "test", values_to = "pval") |>
   # per simulation, find whichever of the two tested PCs achieved the single
   # lowest p-value across all tests, and keep only that PC's rows
